@@ -83,5 +83,6 @@ in
         mac-lapin = 103;
         s23-julie = 104;
         z-fold-8 = 105;
+        gabmd-iphone = 106;
       };
 }
