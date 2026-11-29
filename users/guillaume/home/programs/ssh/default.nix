@@ -5,7 +5,6 @@
     enableDefaultConfig = false;
 
     settings."*" = {
-      # Never forward the agent, unless a host in the includes (read first) asks for it
       ForwardAgent = false;
       # Tried after any key the host's own block names, such as the Pinax hosts' key
       IdentityFile = [
