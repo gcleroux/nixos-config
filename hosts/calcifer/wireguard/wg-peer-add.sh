@@ -89,12 +89,13 @@ if [[ ! -d "./${PEER_NAME}" ]]; then
 fi
 
 # Build config on stdout (single source of truth)
+# "lan" is a search domain, so bare host names resolve; only VPN_ADMINS can reach those hosts (firewall.nix)
 generate_conf() {
     cat <<EOF
 [Interface]
 PrivateKey = $(sops -d "./${PEER_NAME}/private.key")
 Address = ${PEER_ADDR}/32, ${PEER_ADDR6}/128
-DNS = ${DNS_ADDR}
+DNS = ${DNS_ADDR}, lan
 
 [Peer]
 PublicKey = $(cat "./calcifer/public.key")
