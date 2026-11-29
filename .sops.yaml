@@ -1,5 +1,7 @@
 ---
 keys:
+  - &yubikey age1yubikey1qfvn5twkzuygk46gtqr3sxzzjugm2wfmltqdxsa23lrf96ffnpqecdlfegf
+  # The backup if the YubiKey is lost
   - &admin age17z388m07ucvsk6t69knt0h8r006m4ejswq8fvfcfyavv45fxr4useyxtm9
 
   # Coming from hosts /etc/ssh/ssh_host_ed25519_key.pub
@@ -13,12 +15,14 @@ creation_rules:
   - path_regex: hosts/calcifer/(services/|wireguard/calcifer/|wireguard/[^/]+/psk\.key$)
     key_groups:
       - age:
+          - *yubikey
           - *admin
           - *calcifer
 
   - path_regex: hosts/totoro/
     key_groups:
       - age:
+          - *yubikey
           - *admin
           - *totoro
 
@@ -26,6 +30,7 @@ creation_rules:
   - path_regex: users/guillaume/password\.yaml$
     key_groups:
       - age:
+          - *yubikey
           - *admin
           - *howl
           - *calcifer
@@ -36,10 +41,12 @@ creation_rules:
   - path_regex: users/guillaume/home/
     key_groups:
       - age:
+          - *yubikey
           - *admin
           - *howl
 
   # Fallback until a rule above names a host for it
   - key_groups:
       - age:
+          - *yubikey
           - *admin
