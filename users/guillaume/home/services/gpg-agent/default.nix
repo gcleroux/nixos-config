@@ -18,6 +18,6 @@
   programs.git.signing = {
     format = "openpgp";
     signByDefault = true;
-    key = "32330E3EDCF4D898";
+    key = "2239451C5FC00D82";
   };
 }
