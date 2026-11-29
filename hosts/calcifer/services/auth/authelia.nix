@@ -192,6 +192,21 @@ in
             "email"
           ];
         }
+        {
+          client_id = "vaultwarden";
+          client_name = "Vaultwarden";
+          # Digest of the client secret in flux-apps apps/vaultwarden/oidc-secret.yaml
+          client_secret = "$pbkdf2-sha512$310000$6KyMMWNUJ2uFK547TV51OQ$eYBcI5yRe26LD0AUTMenkQgBBD.s2LwZnJU0MrRRYRVx2cxXBsiq7n.0e/lzA517Pal4g4sNB9TmqQJISVMWeA";
+          authorization_policy = "two_factor";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          redirect_uris = [ "https://vaultwarden.${domain}/identity/connect/oidc-signin" ];
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+          ];
+        }
       ];
       identity_providers.oidc.claims_policies.grafana.id_token = [
         "email"
