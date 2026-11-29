@@ -1,4 +1,4 @@
-{ inventory, ... }:
+{ inventory, osConfig, ... }:
 {
   programs.ssh = {
     enable = true;
@@ -23,13 +23,6 @@
     # By IP, since calcifer serves the DNS and that may be what's broken
     settings.calcifer.HostName = inventory.hosts.calcifer.lan4;
 
-    includes = [ "hosts/pinax" ];
-  };
-
-  sops.secrets.pinax_ssh_hosts = {
-    sopsFile = ./hosts/pinax;
-    path = ".ssh/hosts/pinax";
-    mode = "0400";
-    format = "binary";
+    includes = [ osConfig.sops.secrets."ssh/pinax_hosts".path ];
   };
 }

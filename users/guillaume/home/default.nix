@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 {
   imports = [
     ./programs/bash
@@ -19,7 +19,4 @@
     EDITOR = "nvim";
     MANPAGER = "nvim +Man!";
   };
-
-  # The admin age key (.sops.yaml) decrypts the home-manager secrets
-  sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
 }

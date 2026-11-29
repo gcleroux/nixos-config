@@ -1,5 +1,6 @@
 {
   config,
+  osConfig,
   lib,
   pkgs,
   ...
@@ -27,7 +28,7 @@ let
         name
         accounts.${name}.imap.host
         accounts.${name}.userName
-        config.sops.secrets.${secret}.path
+        osConfig.sops.secrets."aerc/${secret}".path
       ]
       + " '{{.Mailbox}}'";
   };
@@ -210,7 +211,7 @@ in
       smtp.host = "smtp.migadu.com";
 
       userName = "guillaume@cleroux.dev";
-      passwordCommand = "${pkgs.coreutils}/bin/cat ${config.sops.secrets.migadu_password.path}";
+      passwordCommand = "${pkgs.coreutils}/bin/cat ${osConfig.sops.secrets."aerc/migadu_password".path}";
       imapnotify = notifyNewMail "Personal" "migadu_password";
     };
     Pinax = {
@@ -221,7 +222,7 @@ in
       smtp.host = "smtp.gmail.com";
 
       userName = "guillaume@eosnation.io";
-      passwordCommand = "${pkgs.coreutils}/bin/cat ${config.sops.secrets.gmail_password.path}";
+      passwordCommand = "${pkgs.coreutils}/bin/cat ${osConfig.sops.secrets."aerc/gmail_password".path}";
       imapnotify = notifyNewMail "Pinax" "gmail_password";
     };
   };
@@ -235,13 +236,4 @@ in
     };
     Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
   });
-
-  sops.secrets.migadu_password = {
-    sopsFile = ./secrets.yaml;
-    format = "yaml";
-  };
-  sops.secrets.gmail_password = {
-    sopsFile = ./secrets.yaml;
-    format = "yaml";
-  };
 }

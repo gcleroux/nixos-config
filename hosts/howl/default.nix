@@ -5,6 +5,7 @@
     ./disks.nix
     ./interfaces.nix
     ./desktop.nix
+    ./home-secrets.nix
 
     ./services
   ];
