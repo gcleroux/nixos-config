@@ -10,6 +10,7 @@ in
     ssh-to-age
   ];
 
-  # The Pinax repos' key (age1w25xrw…), kept locked to the YubiKey and the admin key
-  home.sessionVariables.SOPS_AGE_KEY_CMD = "${pkgs.age}/bin/age -d -i ${ageDir}/yubikey.txt ${ageDir}/work.age";
+  # The Pinax repos' age keys, kept locked to the YubiKey and the admin key. age comes from PATH:
+  # a store path here would go stale in running sessions after an update.
+  home.sessionVariables.SOPS_AGE_KEY_CMD = "age -d -i ${ageDir}/yubikey.txt ${ageDir}/work.age";
 }
