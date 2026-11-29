@@ -4,6 +4,7 @@
   pkgs,
   lib,
   hostname,
+  inventory,
   ...
 }:
 {
@@ -22,7 +23,7 @@
     backupFileExtension = "backup";
     sharedModules = [ inputs.sops-nix.homeManagerModules.sops ];
     extraSpecialArgs = {
-      inherit inputs hostname;
+      inherit inputs hostname inventory;
     };
   };
 
