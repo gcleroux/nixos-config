@@ -4,6 +4,7 @@
     ./programs/apps
     ./programs/firefox
     ./programs/foot
+    ./programs/git/signing.nix
     ./programs/imv
     ./programs/mpv
     ./programs/obs-studio

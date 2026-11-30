@@ -18,5 +18,10 @@ in
       format = "binary";
       owner = "guillaume";
     };
+    "ssh/id_ed25519_github" = {
+      sopsFile = programs + /ssh/keys/id_ed25519_github;
+      format = "binary";
+      owner = "guillaume";
+    };
   };
 }

@@ -13,11 +13,4 @@
     defaultCacheTtl = 28800;
     pinentry.package = pkgs.pinentry-gnome3;
   };
-
-  # Only hosts with this profile have the GPG key; signing elsewhere would fail every commit
-  programs.git.signing = {
-    format = "openpgp";
-    signByDefault = true;
-    key = "2239451C5FC00D82";
-  };
 }
