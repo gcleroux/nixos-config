@@ -1,14 +1,22 @@
 {
   config,
   inventory,
+  lib,
   osConfig,
   ...
 }:
 {
-  home.file.".ssh/id_ed25519_github".source =
-    config.lib.file.mkOutOfStoreSymlink
-      osConfig.sops.secrets."ssh/id_ed25519_github".path;
-  home.file.".ssh/id_ed25519_github.pub".source = ./keys/id_ed25519_github.pub;
+  home.file = lib.mergeAttrsList (
+    map
+      (key: {
+        ".ssh/${key}".source = config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets."ssh/${key}".path;
+        ".ssh/${key}.pub".source = ./keys + "/${key}.pub";
+      })
+      [
+        "id_ed25519_github"
+        "id_ed25519_pinax"
+      ]
+  );
 
   programs.ssh = {
     enable = true;
@@ -16,15 +24,12 @@
 
     settings."*".ForwardAgent = false;
 
-    # Tried after any key the host's own block names, such as the Pinax hosts' key.
-    # Not for GitHub: ssh tries agent keys in the agent's order, which puts the YubiKey first.
-    settings."* !github.com".IdentityFile = [
-      "~/.ssh/id_ed25519_sk"
-      "~/.ssh/id_ed25519_sk_backup"
-    ];
-
     # Every YubiKey login costs a touch, and a deploy opens several connections
     settings."calcifer totoro nixos-worker-01 localhost" = {
+      IdentityFile = [
+        "~/.ssh/id_ed25519_sk"
+        "~/.ssh/id_ed25519_sk_backup"
+      ];
       ControlMaster = "auto";
       ControlPath = "/run/user/%i/ssh-%C";
       ControlPersist = "10m";
