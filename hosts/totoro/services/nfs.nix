@@ -28,9 +28,17 @@ in
     "/export/${name}" = {
       device = "/srv/${name}";
       fsType = "none";
-      options = [ "bind" ];
+      options = [
+        "bind"
+        "nofail"
+      ];
     };
   }) shares;
+
+  # Otherwise a share that didn't mount is served from the empty folder on the root disk
+  systemd.services.nfs-server.unitConfig.RequiresMountsFor = map (name: "/export/${name}") (
+    lib.attrNames shares
+  );
 
   services.nfs.server.enable = true;
   services.nfs.server.exports =
