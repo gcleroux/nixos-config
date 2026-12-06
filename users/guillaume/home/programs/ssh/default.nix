@@ -1,22 +1,22 @@
 {
   config,
   inventory,
-  lib,
   osConfig,
   ...
 }:
+let
+  secret = path: config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets."ssh/${path}".path;
+in
 {
-  home.file = lib.mergeAttrsList (
-    map
-      (key: {
-        ".ssh/${key}".source = config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets."ssh/${key}".path;
-        ".ssh/${key}.pub".source = ./keys + "/${key}.pub";
-      })
-      [
-        "id_ed25519_github"
-        "id_ed25519_pinax"
-      ]
-  );
+  home.file = {
+    ".ssh/id_ed25519_github".source = secret "id_ed25519_github";
+    ".ssh/id_ed25519_github.pub".source = ./keys/id_ed25519_github.pub;
+    ".ssh/pinax/config".source = secret "pinax/config";
+    ".ssh/pinax/id_ed25519_pinax".source = secret "pinax/id_ed25519_pinax";
+    ".ssh/pinax/id_ed25519_pinax.pub".source = ./pinax/id_ed25519_pinax.pub;
+    ".ssh/pinax/k0s_ed25519".source = secret "pinax/k0s_ed25519";
+    ".ssh/pinax/k0s_ed25519.pub".source = ./pinax/k0s_ed25519.pub;
+  };
 
   programs.ssh = {
     enable = true;
@@ -43,6 +43,6 @@
     # By IP, since calcifer serves the DNS and that may be what's broken
     settings.calcifer.HostName = inventory.hosts.calcifer.lan4;
 
-    includes = [ osConfig.sops.secrets."ssh/pinax_hosts".path ];
+    includes = [ "~/.ssh/pinax/config" ];
   };
 }

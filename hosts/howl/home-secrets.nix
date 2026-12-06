@@ -2,6 +2,11 @@
 # I do not carry an admin key on the host, but home-manager decryption needs to happen from the system module.
 let
   programs = ../../users/guillaume/home/programs;
+  sshFile = path: {
+    sopsFile = programs + "/ssh/${path}";
+    format = "binary";
+    owner = "guillaume";
+  };
 in
 {
   sops.secrets = {
@@ -13,20 +18,9 @@ in
       sopsFile = programs + /aerc/secrets.yaml;
       owner = "guillaume";
     };
-    "ssh/pinax_hosts" = {
-      sopsFile = programs + /ssh/hosts/pinax;
-      format = "binary";
-      owner = "guillaume";
-    };
-    "ssh/id_ed25519_github" = {
-      sopsFile = programs + /ssh/keys/id_ed25519_github;
-      format = "binary";
-      owner = "guillaume";
-    };
-    "ssh/id_ed25519_pinax" = {
-      sopsFile = programs + /ssh/keys/id_ed25519_pinax;
-      format = "binary";
-      owner = "guillaume";
-    };
+    "ssh/id_ed25519_github" = sshFile "keys/id_ed25519_github";
+    "ssh/pinax/config" = sshFile "pinax/config";
+    "ssh/pinax/id_ed25519_pinax" = sshFile "pinax/id_ed25519_pinax";
+    "ssh/pinax/k0s_ed25519" = sshFile "pinax/k0s_ed25519";
   };
 }
