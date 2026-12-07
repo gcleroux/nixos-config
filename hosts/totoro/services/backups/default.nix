@@ -6,9 +6,16 @@
   ...
 }:
 let
-  # Hosts pulled nightly, with the snapshot names of the subvolumes they snapshot hourly
+  # Hosts to pull, with the snapshot names of the subvolumes they snapshot hourly
   # (host.services.btrbk-source on each)
   sources = {
+    # A laptop, reached through its dock: try every hour and skip while it's undocked or asleep
+    howl = {
+      address = inventory.hosts.howl.lan4;
+      onCalendar = "*-*-* *:30:00";
+      skipWhenUnreachable = true;
+      subvolumes."@home" = "home";
+    };
     calcifer = {
       address = inventory.hosts.calcifer.lan4;
       onCalendar = "*-*-* 03:30:00";
@@ -83,6 +90,7 @@ in
       unitConfig.RequiresMountsFor = [ "/srv/Backups" ];
       # runs as root, since only root can list /srv/Backups
       serviceConfig.ExecStartPost = "+${backupAgeMetric host source}";
+      serviceConfig.ExecCondition = lib.mkIf (source.skipWhenUnreachable or false) "${pkgs.netcat}/bin/nc -z -w 5 ${source.address} 22";
     }
   ) sources;
 
