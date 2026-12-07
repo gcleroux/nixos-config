@@ -63,6 +63,11 @@ in
       lan6 = ip cidrs.lan6 2;
     };
 
+    # Reserved in calcifer's DHCP for the dock's Ethernet, where totoro pulls the backups
+    howl = {
+      lan4 = ip cidrs.lan4 3;
+    };
+
     # Cluster node addresses start at .10 / ::10
     nixos-worker-01 = {
       cluster4 = ip cidrs.cluster4 10;

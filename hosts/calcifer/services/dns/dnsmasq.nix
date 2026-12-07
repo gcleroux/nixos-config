@@ -7,7 +7,7 @@
 let
   inherit (inventory) ip;
   inherit (inventory.cidrs) lan4 guest4;
-  inherit (inventory.hosts) totoro nixos-worker-01;
+  inherit (inventory.hosts) totoro nixos-worker-01 howl;
   addr = inventory.hosts.${hostname};
 in
 {
@@ -43,7 +43,10 @@ in
         local = "/lan/";
         domain = "lan";
         no-hosts = true;
-        dhcp-host = [ "b8:2d:28:db:c6:cd,supernote" ];
+        dhcp-host = [
+          "b8:2d:28:db:c6:cd,supernote"
+          "64:4b:f0:18:e0:6e,${howl.lan4},howl" # howl's dock
+        ];
         # The router's own address on each subnet
         dhcp-option = [ "option:dns-server,0.0.0.0" ];
         host-record = [
