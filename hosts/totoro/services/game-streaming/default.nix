@@ -153,6 +153,21 @@ in
   # Without the SSDs, Steam would download games onto the system disk
   systemd.services.greetd.unitConfig.RequiresMountsFor = [ steam ];
 
+  # node-exporter can't look under /home, so it reads the games pool's error counters here
+  fileSystems."/mnt/games" = {
+    device = "/dev/disk/by-uuid/27cf16d7-cbfa-41da-bf16-ec42bd479584";
+    fsType = "btrfs";
+    options = [
+      "nofail"
+      "noatime"
+      "nosuid"
+      "nodev"
+      "noexec"
+      "compress=zstd"
+      "subvolid=5"
+    ];
+  };
+
   services.pipewire = {
     enable = true;
     pulse.enable = true;

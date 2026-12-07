@@ -22,7 +22,7 @@ Each hard drive holds one LVM volume group named after it, with two volumes,
 |-------|------------|-------------------------------|-----------------|-----------------------------------------------------------|
 | safe  | `72a49657` | `hdd{1,2,3}/safe`             | raid1 / raid1   | `@photos` → `/srv/Photos`, `@backups` → `/srv/Backups`, `@snapshots` (top level at `/mnt/safe`) |
 | media | `717530ad` | `hdd{1,2,3}/media`            | single / raid1  | `@movies` → `/srv/Movies`, `@shows` → `/srv/Shows`        |
-| games | `27cf16d7` | Samsung 860 EVO + Crucial BX500, no LVM | raid0 / raid1 | `@games` → `/home/games/.local/share/Steam` |
+| games | `27cf16d7` | Samsung 860 EVO + Crucial BX500, no LVM | raid0 / raid1 | `@games` → `/home/games/.local/share/Steam` (top level at `/mnt/games`) |
 
 `safe` is for anything that can't be lost: every file is on two of the three
 drives. `media` and `games` keep one copy, since they can be re-downloaded.
@@ -104,5 +104,25 @@ the new pair with its old UUID, then log in to Steam again and re-download:
 wipefs -a /dev/disk/by-id/<ssd1> /dev/disk/by-id/<ssd2>
 mkfs.btrfs -U 27cf16d7-cbfa-41da-bf16-ec42bd479584 -L games -d raid0 -m raid1 /dev/disk/by-id/<ssd1> /dev/disk/by-id/<ssd2>
 mount /dev/disk/by-id/<ssd1> /mnt && btrfs subvolume create /mnt/@games && chown games:users /mnt/@games && umount /mnt
-systemctl start home-games-.local-share-Steam.mount greetd
+systemctl start home-games-.local-share-Steam.mount mnt-games.mount greetd
+```
+
+## Alerts
+
+VictoriaMetrics emails an alert (rules in flux-infra,
+`infra/monitoring/configs/hosts/totoro/rules.yaml`) when:
+
+- SMART says a drive is failing, or its bad sector, cable (CRC) or NVMe
+  media error counts went up in the last day
+- a drive disappears
+- btrfs counted read, write, flush, corruption or generation errors on a
+  device
+- a pool isn't mounted, or a scrub or the Photos snapshots failed
+
+btrfs keeps its error counts across reboots, so that alert stays on until
+they're reset. Once the cause is dealt with (a scrub, a cable, a new drive):
+
+```sh
+btrfs device stats /srv/Photos      # or /srv/Movies, /mnt/games, /
+btrfs device stats -z /srv/Photos
 ```

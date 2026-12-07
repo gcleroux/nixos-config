@@ -24,6 +24,11 @@
     ];
   };
   services.smartd.enable = true;
+  services.prometheus.exporters.smartctl = {
+    enable = true;
+    # calcifer's firewall and VictoriaMetrics' scrape config use this port
+    port = 9101;
+  };
 
   system.stateVersion = "25.11";
 }
