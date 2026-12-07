@@ -2,7 +2,8 @@
 
 The NVMe (system) is declared in `disks.nix`. The pools below were set up by
 hand and are only mounted, by UUID, in `services/nfs.nix`,
-`services/backups/default.nix` and `services/game-streaming/default.nix`.
+`services/photos.nix`, `services/backups/default.nix` and
+`services/game-streaming/default.nix`.
 Keep them out of disko: a reinstall with nixos-anywhere formats every disk
 disko declares.
 
@@ -19,7 +20,7 @@ Each hard drive holds one LVM volume group named after it, with two volumes,
 
 | Pool  | UUID       | Devices                       | Data / metadata | Subvolumes                                                |
 |-------|------------|-------------------------------|-----------------|-----------------------------------------------------------|
-| safe  | `72a49657` | `hdd{1,2,3}/safe`             | raid1 / raid1   | `@photos` → `/srv/Photos`, `@backups` → `/srv/Backups`    |
+| safe  | `72a49657` | `hdd{1,2,3}/safe`             | raid1 / raid1   | `@photos` → `/srv/Photos`, `@backups` → `/srv/Backups`, `@snapshots` (top level at `/mnt/safe`) |
 | media | `717530ad` | `hdd{1,2,3}/media`            | single / raid1  | `@movies` → `/srv/Movies`, `@shows` → `/srv/Shows`        |
 | games | `27cf16d7` | Samsung 860 EVO + Crucial BX500, no LVM | raid0 / raid1 | `@games` → `/home/games/.local/share/Steam` |
 
@@ -47,6 +48,18 @@ for n in 1 2 3; do
 done
 ```
 
+## Get back a deleted photo
+
+btrbk snapshots `@photos` every hour it changed, read-only, into
+`/mnt/safe/@snapshots`. It keeps them all for 2 days, then one a day for 14
+days, one a week for 8 weeks and one a month for 12 months. A deleted photo
+keeps using space until the last snapshot holding it is gone.
+
+```sh
+ls /mnt/safe/@snapshots    # photos.<date>, oldest first
+cp -a /mnt/safe/@snapshots/photos.<date>/<path> /srv/Photos/<path>
+```
+
 ## When a hard drive dies
 
 Every hard drive holds part of both pools, so neither one mounts by itself and
@@ -68,7 +81,7 @@ the NFS server stays off (it needs every share). Boot and SSH work normally.
    btrfs replace start -B <missing devid> /dev/hdd<N>/safe /srv/Photos
    umount /srv/Photos
    udevadm trigger --settle /dev/mapper/hdd*-safe   # or systemd keeps waiting for it
-   systemctl start srv-Photos.mount srv-Backups.mount
+   systemctl start srv-Photos.mount srv-Backups.mount mnt-safe.mount
    ```
 3. `media` lost that drive's files and only mounts read-only, so it can't be
    repaired. To save what's left, `mount -o degraded,ro /dev/hdd<surviving>/media /mnt`

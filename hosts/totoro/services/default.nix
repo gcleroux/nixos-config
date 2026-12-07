@@ -4,5 +4,6 @@
     ./game-streaming
 
     ./nfs.nix
+    ./photos.nix
   ];
 }
