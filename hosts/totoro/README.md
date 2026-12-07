@@ -50,6 +50,10 @@ done
 
 ## Get back a deleted photo
 
+`@photos` is Immich's library (originals in `library/`, and Immich's own
+database dumps in `backups/`). Look in Immich's trash first: it keeps deleted
+photos for 30 days.
+
 btrbk snapshots `@photos` every hour it changed, read-only, into
 `/mnt/safe/@snapshots`. It keeps them all for 2 days, then one a day for 14
 days, one a week for 8 weeks and one a month for 12 months. A deleted photo
@@ -57,8 +61,11 @@ keeps using space until the last snapshot holding it is gone.
 
 ```sh
 ls /mnt/safe/@snapshots    # photos.<date>, oldest first
-cp -a /mnt/safe/@snapshots/photos.<date>/<path> /srv/Photos/<path>
+cp -a /mnt/safe/@snapshots/photos.<date>/library/<path> /tmp/
 ```
+
+Then upload the copy through Immich. A file put back into `library/` by hand
+doesn't reappear: Immich only knows the photos in its database.
 
 ## When a hard drive dies
 

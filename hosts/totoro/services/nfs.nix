@@ -41,6 +41,8 @@ in
   );
 
   services.nfs.server.enable = true;
+  # Photos is Immich's library, so only the cluster mounts it. The root export has no crossmnt,
+  # which would hand Photos to the LAN anyway; Movies and Shows are reachable through their nohide.
   services.nfs.server.exports =
     let
       # Allowed NFS clients
@@ -56,9 +58,9 @@ in
       cluster = opts: "${cluster4}(${opts})";
     in
     ''
-      /export            ${trusted "rw,nohide,insecure,no_subtree_check,crossmnt,fsid=0"} ${cluster "ro,no_subtree_check,fsid=0"}
+      /export            ${trusted "rw,nohide,insecure,no_subtree_check,fsid=0"} ${cluster "ro,no_subtree_check,fsid=0"}
       /export/Movies     ${trusted "rw,nohide,insecure,no_subtree_check"} ${cluster "ro,nohide,no_subtree_check"}
-      /export/Photos     ${trusted "rw,nohide,insecure,no_subtree_check"} ${cluster "rw,nohide,no_subtree_check"}
+      /export/Photos     ${cluster "rw,nohide,no_subtree_check"}
       /export/Shows      ${trusted "rw,nohide,insecure,no_subtree_check"} ${cluster "ro,nohide,no_subtree_check"}
     '';
 }
