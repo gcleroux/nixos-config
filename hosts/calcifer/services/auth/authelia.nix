@@ -207,6 +207,27 @@ in
             "email"
           ];
         }
+        {
+          client_id = "immich";
+          client_name = "Immich";
+          # Digest of the client secret in flux-apps apps/immich/config-secret.yaml
+          client_secret = "$pbkdf2-sha512$310000$cMfSzx3rubqs8u8h0nK5pQ$ze.GOBcPN9pdCfzkS3dRIny8ftV4E0AbsVXBauif8fS09R.L3vJsxot/dBcAWDkQHbIBzlPVINeFQ1KLzKZIoA";
+          authorization_policy = "two_factor";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          # Immich sends the secret in the body; Authelia expects the Authorization header by default
+          token_endpoint_auth_method = "client_secret_post";
+          redirect_uris = [
+            "https://immich.${domain}/auth/login"
+            "https://immich.${domain}/user-settings"
+            "app.immich:///oauth-callback" # The phone app
+          ];
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+          ];
+        }
       ];
       identity_providers.oidc.claims_policies.grafana.id_token = [
         "email"
