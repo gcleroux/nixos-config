@@ -24,6 +24,16 @@ in
     "/nix" = subvol "@nix";
     "/var/log" = subvol "@log";
     "/.snapshots" = subvol "@snapshots";
+    # The top level, where btrbk-source snapshots @home into @snapshots
+    "/mnt/btr_pool" = {
+      device = "/dev/mapper/root";
+      fsType = "btrfs";
+      options = [
+        "subvolid=5"
+        "compress=zstd"
+        "noatime"
+      ];
+    };
     "/srv/totoro" = {
       device = "totoro:/";
       fsType = "nfs";
