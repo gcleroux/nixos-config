@@ -3,10 +3,10 @@ let
   inherit (inventory.cidrs) lan4 lan6 cluster4;
   inherit (inventory.vpnPeers) howl;
 
-  # Each share is the btrfs subvolume @<name> of a disk, mounted in /srv and bind-mounted into /export
+  # Each share is the btrfs subvolume @<name> of a pool, mounted in /srv and bind-mounted into /export
   shares = {
     Movies = "717530ad-efae-402a-a397-cae119b2b1d4";
-    Photos = "717530ad-efae-402a-a397-cae119b2b1d4";
+    Photos = "72a49657-790e-42e4-920d-e1cee47fd625";
     Shows = "717530ad-efae-402a-a397-cae119b2b1d4";
   };
 in

@@ -14,5 +14,16 @@
 
   environment.systemPackages = [ pkgs.gptfdisk ];
 
+  services.btrfs.autoScrub = {
+    enable = true;
+    fileSystems = [
+      "/"
+      "/srv/Movies"
+      "/srv/Photos"
+      "/home/games/.local/share/Steam"
+    ];
+  };
+  services.smartd.enable = true;
+
   system.stateVersion = "25.11";
 }

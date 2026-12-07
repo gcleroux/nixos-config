@@ -6,6 +6,7 @@
 }:
 let
   swaymsg = "${config.programs.sway.package}/bin/swaymsg";
+  steam = "${config.users.users.games.home}/.local/share/Steam";
 
   # Sunshine outlives Sway sessions, and greetd leaves dead sessions' sockets behind
   findSway = ''
@@ -136,6 +137,21 @@ in
   };
 
   programs.steam.enable = true;
+
+  fileSystems.${steam} = {
+    device = "/dev/disk/by-uuid/27cf16d7-cbfa-41da-bf16-ec42bd479584";
+    fsType = "btrfs";
+    options = [
+      "nofail"
+      "noatime"
+      "nosuid"
+      "nodev"
+      "compress=zstd"
+      "subvol=@games"
+    ];
+  };
+  # Without the SSDs, Steam would download games onto the system disk
+  systemd.services.greetd.unitConfig.RequiresMountsFor = [ steam ];
 
   services.pipewire = {
     enable = true;

@@ -43,7 +43,7 @@ in
   # Backups pulled from the other machines, not exported over NFS.
   # btrbk logs in with the sops key btrbk/ssh_key; the sources trust ssh_key.pub.
   fileSystems."/srv/Backups" = {
-    device = "/dev/disk/by-uuid/c711808d-120c-4c5b-9cf1-07794b061681";
+    device = "/dev/disk/by-uuid/72a49657-790e-42e4-920d-e1cee47fd625";
     fsType = "btrfs";
     options = [
       "nofail"
