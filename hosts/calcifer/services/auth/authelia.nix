@@ -3,6 +3,13 @@ let
   domain = "home.cleroux.dev";
   stateDir = "/var/lib/authelia-main";
   lldap = config.services.lldap.settings;
+  # The download stack's admin pages. Seerr isn't one: everyone uses it, with its own login.
+  downloadAdmin = map (app: "${app}.${domain}") [
+    "qbittorrent"
+    "sonarr"
+    "radarr"
+    "prowlarr"
+  ];
 in
 {
   services.authelia.instances.main = {
@@ -91,6 +98,19 @@ in
           {
             domain = "dashboard.${domain}";
             policy = "two_factor";
+          }
+          {
+            domain = downloadAdmin;
+            subject = [
+              "user:guillaume"
+              "group:lldap_admin"
+            ];
+            policy = "two_factor";
+          }
+          # Everyone else would otherwise fall through to the bypass below
+          {
+            domain = downloadAdmin;
+            policy = "deny";
           }
           # Apps not moved behind the login page yet
           {
