@@ -5,7 +5,7 @@ let
   lldap = config.services.lldap.settings;
   # The download stack's admin pages. Seerr isn't one: everyone uses it, with its own login.
   downloadAdmin = map (app: "${app}.${domain}") [
-    "qbittorrent"
+    "qui"
     "sonarr"
     "radarr"
     "prowlarr"
@@ -248,7 +248,35 @@ in
             "email"
           ];
         }
+        {
+          client_id = "qui";
+          client_name = "qui";
+          # Digest of the client secret in flux-apps apps/media/qui/oidc-secret.yaml
+          client_secret = "$pbkdf2-sha512$310000$pUbPVXWYWjyfRt.GM0.XgQ$AevF7qEDJk59ejwkuvfQalItlOEd.BHWDPhj8YZlMd30rQVrB5STN18Q4HgJhYfSF0eiSpBVS1GjXhFHxP.YAA";
+          authorization_policy = "download_admin";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          redirect_uris = [ "https://qui.${domain}/api/auth/oidc/callback" ];
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+          ];
+        }
       ];
+      # The same people as the download stack's access rule, so only they get a token
+      identity_providers.oidc.authorization_policies.download_admin = {
+        default_policy = "deny";
+        rules = [
+          {
+            policy = "two_factor";
+            subject = [
+              "user:guillaume"
+              "group:lldap_admin"
+            ];
+          }
+        ];
+      };
       identity_providers.oidc.claims_policies.grafana.id_token = [
         "email"
         "name"
