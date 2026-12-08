@@ -84,6 +84,20 @@
                     ];
                     mountpoint = "/var/lib/rancher/k3s/server";
                   };
+                  # qBittorrent's unfinished downloads: their scattered small writes are fast here
+                  # and crawl over NFS to totoro's hard drives. Not in btrbk, whose snapshots would
+                  # keep every partial file. disko only creates subvolumes when formatting, so on
+                  # the running system: `btrfs subvolume create /mnt/btr_pool/@downloads` before
+                  # deploying, then `install -d -o 1000 -g 100 -m 2775 /var/lib/downloads/qbittorrent`
+                  # and `chattr +C` on it (no copy-on-write for files rewritten piece by piece)
+                  "@downloads" = {
+                    mountOptions = [
+                      "nofail"
+                      "compress=zstd"
+                      "noatime"
+                    ];
+                    mountpoint = "/var/lib/downloads";
+                  };
                 };
               };
             };
