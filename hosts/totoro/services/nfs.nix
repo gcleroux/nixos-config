@@ -5,9 +5,9 @@ let
 
   # Each share is the btrfs subvolume @<name> of a pool, mounted in /srv and bind-mounted into /export
   shares = {
-    Movies = "717530ad-efae-402a-a397-cae119b2b1d4";
+    # One subvolume for the libraries and the torrents, so the *arr apps can hardlink between them
+    Media = "717530ad-efae-402a-a397-cae119b2b1d4";
     Photos = "72a49657-790e-42e4-920d-e1cee47fd625";
-    Shows = "717530ad-efae-402a-a397-cae119b2b1d4";
   };
 in
 {
@@ -42,7 +42,7 @@ in
 
   services.nfs.server.enable = true;
   # Photos is Immich's library, so only the cluster mounts it. The root export has no crossmnt,
-  # which would hand Photos to the LAN anyway; Movies and Shows are reachable through their nohide.
+  # which would hand Photos to the LAN anyway; Media is reachable through its nohide.
   services.nfs.server.exports =
     let
       # Allowed NFS clients
@@ -59,8 +59,7 @@ in
     in
     ''
       /export            ${trusted "rw,nohide,insecure,no_subtree_check,fsid=0"} ${cluster "ro,no_subtree_check,fsid=0"}
-      /export/Movies     ${trusted "rw,nohide,insecure,no_subtree_check"} ${cluster "ro,nohide,no_subtree_check"}
+      /export/Media      ${trusted "rw,nohide,insecure,no_subtree_check"} ${cluster "rw,nohide,no_subtree_check"}
       /export/Photos     ${cluster "rw,nohide,no_subtree_check"}
-      /export/Shows      ${trusted "rw,nohide,insecure,no_subtree_check"} ${cluster "ro,nohide,no_subtree_check"}
     '';
 }

@@ -21,11 +21,16 @@ Each hard drive holds one LVM volume group named after it, with two volumes,
 | Pool  | UUID       | Devices                       | Data / metadata | Subvolumes                                                |
 |-------|------------|-------------------------------|-----------------|-----------------------------------------------------------|
 | safe  | `72a49657` | `hdd{1,2,3}/safe`             | raid1 / raid1   | `@photos` → `/srv/Photos`, `@backups` → `/srv/Backups`, `@snapshots` (top level at `/mnt/safe`) |
-| media | `717530ad` | `hdd{1,2,3}/media`            | single / raid1  | `@movies` → `/srv/Movies`, `@shows` → `/srv/Shows`        |
+| media | `717530ad` | `hdd{1,2,3}/media`            | single / raid1  | `@media` → `/srv/Media` (`movies/`, `shows/`, `torrents/`)  |
 | games | `27cf16d7` | Samsung 860 EVO + Crucial BX500, no LVM | raid0 / raid1 | `@games` → `/home/games/.local/share/Steam` (top level at `/mnt/games`) |
 
 `safe` is for anything that can't be lost: every file is on two of the three
 drives. `media` and `games` keep one copy, since they can be re-downloaded.
+
+`@media` holds the libraries and the torrents together because Sonarr and
+Radarr hardlink a finished download into `movies/` or `shows/` while it keeps
+seeding. A hardlink can't cross subvolumes; across them every import would be a
+full copy.
 
 ## Rules
 
@@ -98,8 +103,10 @@ the NFS server stays off (it needs every share). Boot and SSH work normally.
    btrfs device scan --forget
    wipefs -a /dev/hdd1/media /dev/hdd2/media /dev/hdd3/media
    mkfs.btrfs -U 717530ad-efae-402a-a397-cae119b2b1d4 -L media -d single -m raid1 /dev/hdd1/media /dev/hdd2/media /dev/hdd3/media
-   mount /dev/hdd1/media /mnt && btrfs subvolume create /mnt/@movies /mnt/@shows && umount /mnt
-   systemctl start srv-Movies.mount srv-Shows.mount nfs-server
+   mount /dev/hdd1/media /mnt && btrfs subvolume create /mnt/@media
+   mkdir -p /mnt/@media/{movies,shows,torrents/movies,torrents/shows}
+   chown -R root:users /mnt/@media && chmod -R 2775 /mnt/@media && umount /mnt
+   systemctl start srv-Media.mount nfs-server
    ```
 
 ## When an SSD dies
@@ -130,6 +137,6 @@ btrfs keeps its error counts across reboots, so that alert stays on until
 they're reset. Once the cause is dealt with (a scrub, a cable, a new drive):
 
 ```sh
-btrfs device stats /srv/Photos      # or /srv/Movies, /mnt/games, /
+btrfs device stats /srv/Photos      # or /srv/Media, /mnt/games, /
 btrfs device stats -z /srv/Photos
 ```

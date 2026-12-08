@@ -18,7 +18,7 @@
     enable = true;
     fileSystems = [
       "/"
-      "/srv/Movies"
+      "/srv/Media"
       "/srv/Photos"
       "/home/games/.local/share/Steam"
     ];
