@@ -86,4 +86,7 @@ in
   users.groups.kubernetes = { };
   # Kubelet mounts NFS volumes from totoro; this also brings nfs-utils and rpcbind
   boot.supportedFilesystems = [ "nfs" ];
+  # Pods can't load kernel modules, and without this one gluetun (qBittorrent's VPN) falls back to
+  # the slower userspace WireGuard
+  boot.kernelModules = [ "wireguard" ];
 }
