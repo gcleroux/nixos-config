@@ -4,10 +4,17 @@
   config,
   ...
 }:
+let
+  # https://gitlab.com/rycee/nur-expressions/-/blob/master/pkgs/firefox-addons/addons.json?ref_type=heads
+  addons = inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system};
+in
 {
   programs.firefox = {
     enable = true;
     configPath = "${config.xdg.configHome}/mozilla/firefox";
+    # Run Bitwarden (logged in to Vaultwarden) in private windows too. Firefox
+    # applies this by add-on ID, so it covers the copy installed in the profile.
+    policies.ExtensionSettings.${addons.bitwarden.addonId}.private_browsing = true;
     profiles."Default" = {
       search = {
         force = true;
@@ -127,8 +134,7 @@
 
       };
       extensions.force = true;
-      # https://gitlab.com/rycee/nur-expressions/-/blob/master/pkgs/firefox-addons/addons.json?ref_type=heads
-      extensions.packages = with inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system}; [
+      extensions.packages = with addons; [
         bitwarden
         dearrow
         return-youtube-dislikes
