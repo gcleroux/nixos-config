@@ -10,6 +10,11 @@ let
     "radarr"
     "prowlarr"
   ];
+  # For pages that show data from every service, not only the viewer's own account
+  household = [
+    "group:household"
+    "group:lldap_admin"
+  ];
 in
 {
   services.authelia.instances.main = {
@@ -97,6 +102,7 @@ in
           }
           {
             domain = "dashboard.${domain}";
+            subject = household;
             policy = "two_factor";
           }
           {
@@ -109,7 +115,7 @@ in
           }
           # Everyone else would otherwise fall through to the bypass below
           {
-            domain = downloadAdmin;
+            domain = [ "dashboard.${domain}" ] ++ downloadAdmin;
             policy = "deny";
           }
           # Apps not moved behind the login page yet
@@ -141,7 +147,7 @@ in
           # Digest of the client secret in flux-infra
           # infra/monitoring/controllers/victoria-metrics/grafana-oidc.yaml
           client_secret = "$pbkdf2-sha512$310000$mf7hbUKhXHN4bx8tOfaQ/A$6y01FGqzyyxAVm9o2OoxEXhw72OSS4DSc.4XPm6jiGevUSTf4PtvW1OQWMnPu1JfVap.v9YdOjZ8KQf08RFi9A";
-          authorization_policy = "two_factor";
+          authorization_policy = "household";
           claims_policy = "grafana";
           require_pkce = true;
           pkce_challenge_method = "S256";
@@ -274,6 +280,15 @@ in
               "user:guillaume"
               "group:lldap_admin"
             ];
+          }
+        ];
+      };
+      identity_providers.oidc.authorization_policies.household = {
+        default_policy = "deny";
+        rules = [
+          {
+            policy = "two_factor";
+            subject = household;
           }
         ];
       };
