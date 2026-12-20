@@ -90,7 +90,8 @@ in
       unitConfig.RequiresMountsFor = [ "/srv/Backups" ];
       # runs as root, since only root can list /srv/Backups
       serviceConfig.ExecStartPost = "+${backupAgeMetric host source}";
-      serviceConfig.ExecCondition = lib.mkIf (source.skipWhenUnreachable or false) "${pkgs.netcat}/bin/nc -z -w 5 ${source.address} 22";
+      serviceConfig.ExecCondition = lib.mkIf (source.skipWhenUnreachable or false
+      ) "${pkgs.netcat}/bin/nc -z -w 5 ${source.address} 22";
     }
   ) sources;
 

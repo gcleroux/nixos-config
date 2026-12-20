@@ -28,7 +28,7 @@ overlays/                      package patches
 ```sh
 nix develop              # deploy, sops, age, ssh-to-age
 nix fmt
-nix flake check          # lint, format, build every host
+nix flake check          # lint, format, evaluate every host (deploy builds them)
 deploy .#<host>
 deploy .#<host> --boot
 ```
