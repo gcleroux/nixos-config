@@ -104,7 +104,7 @@ in
     notificationMenu
   ];
 
-  wayland.windowManager.river = {
+  wayland.windowManager.river-classic = {
     enable = true;
     # uwsm (hosts/howl) starts and stops graphical-session.target with river
     systemd.enable = false;
