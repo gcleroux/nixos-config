@@ -65,7 +65,9 @@
         };
 
         # NAS
-        totoro = { };
+        totoro = {
+          deploy.remoteBuild = true;
+        };
       };
 
       mkHost =
@@ -99,7 +101,8 @@
     {
       formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
-      # `nix flake check`: deploy-rs's checks (they build every host), lint and formatting
+      # No deploy-rs deployChecks: they build every host here, totoro's drivers included.
+      # deploy builds each target where it belongs before activating any of them.
       checks.x86_64-linux =
         let
           pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
@@ -111,8 +114,7 @@
               touch $out
             '';
         in
-        deployPkgs.deploy-rs.lib.deployChecks self.deploy
-        // {
+        {
           deadnix = lint "deadnix" "${pkgs.deadnix}/bin/deadnix --fail --no-lambda-arg .";
           statix = lint "statix" "${pkgs.statix}/bin/statix check .";
           formatting = lint "formatting" "${pkgs.nixfmt}/bin/nixfmt --check $(find . -name '*.nix')";

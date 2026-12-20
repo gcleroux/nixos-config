@@ -12,14 +12,37 @@
     import nixpkgs { overlays = [ ]; },
   ...
 }:
+let
+  # deploy-rs has no flake setting for --keep-result, and refuses a flag given twice
+  deploy = pkgs.writeShellApplication {
+    name = "deploy";
+    text = ''
+      args=()
+      while (($#)); do
+        case $1 in
+          -k | --keep-result) ;;
+          --)
+            args+=("$@")
+            break
+            ;;
+          *) args+=("$1") ;;
+        esac
+        shift
+      done
+      exec ${pkgs.deploy-rs}/bin/deploy --keep-result "''${args[@]}"
+    '';
+  };
+in
 {
   default = pkgs.mkShell {
     NIX_CONFIG = "extra-experimental-features = nix-command flakes";
 
-    nativeBuildInputs = builtins.attrValues {
+    nativeBuildInputs = [
+      deploy
+    ]
+    ++ builtins.attrValues {
       inherit (pkgs)
         age
-        deploy-rs
         git
         nix
         sops
