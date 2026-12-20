@@ -7,6 +7,7 @@
 let
   addr = inventory.hosts.${hostname};
   router = inventory.hosts.calcifer.cluster4;
+  router6 = inventory.hosts.calcifer.cluster6;
 in
 {
   networking = {
@@ -39,7 +40,11 @@ in
         "${addr.cluster4}/24"
         "${addr.cluster6}/64"
       ];
-      gateway = [ router ];
+      gateway = [
+        router
+        router6
+      ];
+      networkConfig.IPv6AcceptRA = false;
       linkConfig.RequiredForOnline = "routable";
     };
   };
