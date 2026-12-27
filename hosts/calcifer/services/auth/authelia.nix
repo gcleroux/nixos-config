@@ -82,8 +82,8 @@ in
         disable_startup_check = true;
         smtp = {
           address = "submissions://smtp.migadu.com:465";
-          username = "ops@noreply.cleroux.dev";
-          sender = "Homelab - cleroux.dev <ops@noreply.cleroux.dev>";
+          username = "auth@noreply.cleroux.dev";
+          sender = "Homelab login <auth@noreply.cleroux.dev>";
         };
       };
 
