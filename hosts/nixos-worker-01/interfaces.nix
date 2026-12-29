@@ -33,9 +33,13 @@ in
       ManageForeignRoutingPolicyRules = false;
     };
 
-    # The USB Ethernet adapter: its name depends on the port it's plugged into
+    # Any physical Ethernet adapter, so the USB one can be swapped. Only connect one at a time:
+    # each would get these same addresses. Kind leaves out Cilium's veths, which are also "ether".
     networks."30-lan" = {
-      matchConfig.PermanentMACAddress = "4c:ea:41:67:19:c8";
+      matchConfig = {
+        Type = "ether";
+        Kind = "!*";
+      };
       address = [
         "${addr.cluster4}/24"
         "${addr.cluster6}/64"
